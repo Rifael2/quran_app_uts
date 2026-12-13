@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'kalender_page.dart';
+import 'asmaul_husna_page.dart';
+import 'hadits_page.dart';
+import 'jadwal_sholat_page.dart';
 import '../core/surah_pages.dart';
 import '../core/theme.dart';
 import '../models/surah.dart';
@@ -10,7 +14,6 @@ import '../widgets/number_badge.dart';
 import '../widgets/state_views.dart';
 import 'ayah_list_page.dart';
 
-/// Beranda: sapaan, kartu "terakhir dibaca", serta tab Surah / Juz / Halaman.
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -104,17 +107,28 @@ class _HomePageState extends State<HomePage>
   // --------------------------------------------------------------------------
   // Bagian atas: judul, sapaan, terakhir dibaca
   // --------------------------------------------------------------------------
-
   Widget _buildTop() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // 1. BAGIAN HEADER (MENU, JUDUL, PENCARIAN)
           Row(
             children: [
-              const Icon(Icons.menu_book_rounded, color: AppColors.violet),
+              // Tombol Menu Garis Tiga
+              Builder(
+                builder: (innerContext) => IconButton(
+                  onPressed: () => Scaffold.of(innerContext).openDrawer(),
+                  icon: const Icon(Icons.menu_rounded, color: AppColors.violet),
+                  padding: EdgeInsets.zero,
+                  alignment: Alignment.centerLeft,
+                  constraints: const BoxConstraints(),
+                ),
+              ),
               const SizedBox(width: 8),
+
+              // Judul Aplikasi
               Text(
                 'Quran App',
                 style: appText(
@@ -124,6 +138,8 @@ class _HomePageState extends State<HomePage>
                 ),
               ),
               const Spacer(),
+
+              // Tombol Pencarian
               IconButton(
                 onPressed: _toggleSearch,
                 tooltip: _searching ? 'Tutup pencarian' : 'Cari surah',
@@ -133,8 +149,11 @@ class _HomePageState extends State<HomePage>
                 ),
               ),
             ],
-          ),
+          ), // 👈 INI PENUTUP ROW YANG TADI HILANG
+
           const SizedBox(height: 8),
+
+          // 2. BAGIAN PENCARIAN ATAU SAPAAN
           if (_searching)
             TextField(
               controller: _search,
@@ -144,8 +163,7 @@ class _HomePageState extends State<HomePage>
               decoration: InputDecoration(
                 hintText: 'Cari nama, arti, atau nomor surah',
                 hintStyle: appText(size: 13, color: AppColors.muted),
-                prefixIcon:
-                    const Icon(Icons.search_rounded, color: AppColors.muted),
+                prefixIcon: const Icon(Icons.search_rounded, color: AppColors.muted),
                 filled: true,
                 fillColor: AppColors.lavender,
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
@@ -175,7 +193,6 @@ class _HomePageState extends State<HomePage>
       ),
     );
   }
-
   Widget _buildLastReadCard() {
     return FutureBuilder<LastRead?>(
       future: _lastReadFuture,
@@ -274,10 +291,186 @@ class _HomePageState extends State<HomePage>
       },
     );
   }
-
+  // TAMBAHKAN FUNGSI INI DI SINI (di bawah _buildLastReadCard)
+  Widget _buildJadwalSholatCard() {
+    return GestureDetector(
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => const JadwalSholatPage(),
+          ),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(top: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: AppColors.lavender,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.violet.withAlpha(50)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: const BoxDecoration(
+                color: AppColors.violet,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.mosque_rounded, color: Colors.white, size: 20),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Jadwal Sholat',
+                    style: appText(
+                        size: 15,
+                        weight: FontWeight.w600,
+                        color: AppColors.deepPurple
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Lihat waktu sholat hari ini',
+                    style: appText(size: 11.5, color: AppColors.muted),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.violet),
+          ],
+        ),
+      ),
+    );
+  }
   // --------------------------------------------------------------------------
   // Tab Surah (data dari GET /v3/quran, memakai FutureBuilder)
   // --------------------------------------------------------------------------
+  Widget _buildAsmaulHusnaCard() {
+    return GestureDetector(
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const AsmaulHusnaPage()),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(top: 12), // Jarak antar kartu
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: AppColors.lavender,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.violet.withAlpha(50)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: const BoxDecoration(
+                color: AppColors.violet,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.format_list_bulleted_rounded, color: Colors.white, size: 20),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Asmaul Husna',
+                    style: appText(size: 15, weight: FontWeight.w600, color: AppColors.deepPurple),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '99 Nama Allah yang Indah',
+                    style: appText(size: 11.5, color: AppColors.muted),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.violet),
+          ],
+        ),
+      ),
+    );
+  }
+  Widget _buildHaditsCard() {
+    return GestureDetector(
+      onTap: () {
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const HaditsPage()));
+      },
+      child: Container(
+        margin: const EdgeInsets.only(top: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: AppColors.lavender,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.violet.withAlpha(50)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: const BoxDecoration(color: AppColors.violet, shape: BoxShape.circle),
+              child: const Icon(Icons.book_rounded, color: Colors.white, size: 20),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Hadits Pilihan', style: appText(size: 15, weight: FontWeight.w600, color: AppColors.deepPurple)),
+                  const SizedBox(height: 2),
+                  Text('Renungan hadits harian', style: appText(size: 11.5, color: AppColors.muted)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.violet),
+          ],
+        ),
+      ),
+    );
+  }
+  Widget _buildKalenderCard() {
+    return GestureDetector(
+      onTap: () {
+        Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const KalenderPage()));
+      },
+      child: Container(
+        margin: const EdgeInsets.only(top: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: AppColors.lavender,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.violet.withAlpha(50)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: const BoxDecoration(color: AppColors.violet, shape: BoxShape.circle),
+              child: const Icon(Icons.calendar_month_rounded, color: Colors.white, size: 20),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Kalender Hijriah', style: appText(size: 15, weight: FontWeight.w600, color: AppColors.deepPurple)),
+                  const SizedBox(height: 2),
+                  Text('Lihat tanggal hari ini', style: appText(size: 11.5, color: AppColors.muted)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.violet),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _buildSurahTab() {
     return FutureBuilder<List<Surah>>(

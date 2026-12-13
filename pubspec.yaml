@@ -14,10 +14,21 @@ dependencies:
   audioplayers: ^6.8.1
   shared_preferences: ^2.5.6
 
+  flutter_local_notifications: ^17.2.2
+  timezone: ^0.9.4
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.13.1
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/image/logo.png
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/image/logo.png"
+  min_sdk_android: 21

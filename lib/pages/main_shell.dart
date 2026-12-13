@@ -5,6 +5,11 @@ import 'about_page.dart';
 import 'home_page.dart';
 import 'random_ayah_page.dart';
 
+import 'jadwal_sholat_page.dart';
+import 'asmaul_husna_page.dart';
+import 'hadits_page.dart';
+import 'kalender_page.dart';
+
 /// Kerangka utama dengan bilah navigasi bawah (Beranda, Ayat Acak, Tentang).
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -27,6 +32,7 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      drawer: _buildAppDrawer(context),
       body: IndexedStack(
         index: _index,
         children: [
@@ -37,6 +43,79 @@ class _MainShellState extends State<MainShell> {
         ],
       ),
       bottomNavigationBar: _BottomBar(index: _index, onSelect: _select),
+    );
+  }
+
+  Widget _buildAppDrawer(BuildContext context) {
+    return Drawer(
+      backgroundColor: Colors.white,
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          // Header Sidebar
+          DrawerHeader(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [AppColors.violet, AppColors.deepPurple],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                const Icon(Icons.menu_book_rounded, color: Colors.white, size: 40),
+                const SizedBox(height: 10),
+                Text('Quran App', style: appText(size: 20, weight: FontWeight.bold, color: Colors.white)),
+                Text('Asisten Ibadah Harian', style: appText(size: 12, color: Colors.white70)),
+              ],
+            ),
+          ),
+
+          // Menu Items
+          _buildDrawerItem(
+            icon: Icons.mosque_rounded,
+            title: 'Jadwal Sholat',
+            onTap: () {
+              Navigator.pop(context); // Tutup sidebar
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const JadwalSholatPage()));
+            },
+          ),
+          _buildDrawerItem(
+            icon: Icons.format_list_bulleted_rounded,
+            title: 'Asmaul Husna',
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const AsmaulHusnaPage()));
+            },
+          ),
+          _buildDrawerItem(
+            icon: Icons.book_rounded,
+            title: 'Hadits Pilihan',
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const HaditsPage()));
+            },
+          ),
+          _buildDrawerItem(
+            icon: Icons.calendar_month_rounded,
+            title: 'Kalender Hijriah',
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(context, MaterialPageRoute(builder: (_) => const KalenderPage()));
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDrawerItem({required IconData icon, required String title, required VoidCallback onTap}) {
+    return ListTile(
+      leading: Icon(icon, color: AppColors.violet),
+      title: Text(title, style: appText(size: 14, weight: FontWeight.w500, color: AppColors.deepPurple)),
+      onTap: onTap,
     );
   }
 }
